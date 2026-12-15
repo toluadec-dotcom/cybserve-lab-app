@@ -12,7 +12,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /srv
 COPY requirements.txt .
-RUN pip install --require-virtualenv=false -r requirements.txt
+# Every package, including indirect ones, is pinned and checked against its hash.
+RUN pip install --no-deps --require-hashes -r requirements.txt
 
 # RDS certificate authorities, so the app can check it's talking to the real database.
 # Pinned by checksum: if AWS publishes a new bundle the build stops here on purpose.
