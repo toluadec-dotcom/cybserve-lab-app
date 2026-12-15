@@ -1,0 +1,5 @@
+# Pinned. Dependabot proposes updates; pip-audit checks them for known CVEs in CI.
+flask==3.1.3
+gunicorn==27.0.1
+pymysql==1.2.4
+boto3==1.45.0
