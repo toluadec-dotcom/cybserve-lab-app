@@ -135,3 +135,18 @@ def test_connect_does_not_retry_other_errors(monkeypatch):
     monkeypatch.setattr(appmod.pymysql, "connect", fake_connect)
     with pytest.raises(pymysql.err.OperationalError):
         appmod.connect()
+
+
+def test_connect_always_uses_verified_tls(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(appmod, "creds", lambda force=False: {"username": "u", "password": "p"})
+
+    def fake_connect(**kw):
+        seen.update(kw)
+        return "connection"
+
+    monkeypatch.setattr(appmod.pymysql, "connect", fake_connect)
+    appmod.connect()
+    assert seen["ssl_ca"].endswith("global-bundle.pem")
+    assert seen["ssl_verify_cert"] is True
+    assert seen["ssl_verify_identity"] is True

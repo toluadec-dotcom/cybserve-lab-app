@@ -15,7 +15,9 @@ COPY requirements.txt .
 RUN pip install --require-virtualenv=false -r requirements.txt
 
 # RDS certificate authorities, so the app can check it's talking to the real database.
-ADD --chmod=0644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds/global-bundle.pem
+# Pinned by checksum: if AWS publishes a new bundle the build stops here on purpose.
+# Check the RDS announcement, then update the checksum.
+ADD --checksum=sha256:90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34ea2f21b --chmod=0644 https://truststore.pki.rds.amazonaws.com/global/global-bundle.pem /etc/ssl/rds/global-bundle.pem
 
 COPY app/ app/
 RUN useradd --system --uid 10001 --no-create-home app

@@ -16,10 +16,11 @@ SECRET_ARN = os.environ["DB_SECRET_ARN"]
 DB_HOST = os.environ["DB_HOST"]
 DB_NAME = os.environ["DB_NAME"]
 VERSION = os.environ.get("APP_VERSION", "dev")
-# TLS to the database, checked against the RDS certificate authorities and the
-# host name. The database also refuses plain connections (require_secure_transport).
-CA_BUNDLE = os.environ.get("DB_CA_BUNDLE")
-TLS = {"ssl_ca": CA_BUNDLE, "ssl_verify_cert": True, "ssl_verify_identity": True} if CA_BUNDLE else {}
+# TLS to the database, always, checked against the RDS certificate authorities and the
+# host name. There is no setting that turns it off. The database also refuses plain
+# connections (require_secure_transport), so a mistake here fails rather than leaks.
+CA_BUNDLE = os.environ.get("DB_CA_BUNDLE", "/etc/ssl/rds/global-bundle.pem")
+TLS = {"ssl_ca": CA_BUNDLE, "ssl_verify_cert": True, "ssl_verify_identity": True}
 
 app = Flask(__name__)
 _secrets = boto3.client("secretsmanager", region_name=REGION)
