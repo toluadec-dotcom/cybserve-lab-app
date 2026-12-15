@@ -27,7 +27,8 @@ RUN apt-get update \
  && apt-get upgrade --yes \
  && rm -rf /var/lib/apt/lists/* \
  && python -m pip uninstall --yes pip \
- && useradd --system --uid 10001 --no-create-home app
+ && useradd --system --uid 10001 --no-create-home app \
+ && install -d -m 0755 /etc/ssl/rds
 
 COPY --from=deps /opt/venv /opt/venv
 
@@ -39,6 +40,9 @@ ADD --checksum=sha256:90a6f1a7978a1b1b096dca6c57511ca48d3b8cf052f8e704baf358f34e
 WORKDIR /srv
 COPY app/ app/
 USER 10001
+# Fail the build if the app user can't read and load the CA bundle. (Without the
+# directory made above, ADD --chmod created it as 0644 and the app got EACCES.)
+RUN python -c "import ssl; ssl.create_default_context(cafile='/etc/ssl/rds/global-bundle.pem')"
 
 EXPOSE 5000
 # gunicorn writes its worker heartbeat files to /tmp, which the pod mounts as a small
