@@ -1,5 +1,6 @@
 // Settings only. The stages, security gates and release rules live in the shared library.
-@Library('cybserve-pipeline@main') _
+// No version here: the platform decides which library version every service runs.
+@Library('cybserve-pipeline') _
 
 cybservePipeline(
   app:        'lab-app',
